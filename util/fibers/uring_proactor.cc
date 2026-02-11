@@ -11,6 +11,7 @@
 #include <sys/eventfd.h>
 #include <sys/mman.h>
 #include <sys/syscall.h>
+#include <chrono>
 
 #include <bit>
 
@@ -807,9 +808,14 @@ void UringProactor::MainLoop(detail::Scheduler* scheduler) {
     // Unfortunately I did not see the impact of it.
     // Another observation:
     // AvgCqe/ReapCall goes up if we call here io_uring_submit_and_get_events.
-    auto t = GetMonotonicTimeNs();
+    auto now = std::chrono::high_resolution_clock::now();
+    uint64_t start =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
     int num_submitted = io_uring_submit_and_get_events(&ring_);
-    t = GetMonotonicTimeNs() - t;
+    now = std::chrono::high_resolution_clock::now();
+    uint64_t end =
+        std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
+    auto t = end - start;
     LOG(INFO) << "io_uring_submit_and_get_events took " << t << " ns, submit " << num_submitted;
     if (t > 1000000) {
       LOG(WARNING) << "io_uring_submit_and_get_events took " << t << " ns, submit "
