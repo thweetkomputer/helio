@@ -810,6 +810,7 @@ void UringProactor::MainLoop(detail::Scheduler* scheduler) {
     auto t = GetMonotonicTimeNs();
     int num_submitted = io_uring_submit_and_get_events(&ring_);
     t = GetMonotonicTimeNs() - t;
+    LOG(INFO) << "io_uring_submit_and_get_events took " << t << " ns, submit " << num_submitted;
     if (t > 1000000) {
       LOG(WARNING) << "io_uring_submit_and_get_events took " << t << " ns, submit "
                    << num_submitted;
