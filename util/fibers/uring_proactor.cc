@@ -11,10 +11,11 @@
 #include <sys/eventfd.h>
 #include <sys/mman.h>
 #include <sys/syscall.h>
-#include <chrono>
 
 #include <bit>
+#include <chrono>
 
+#include "base/commandlineflags.h"
 #include "base/cycle_clock.h"
 #include "base/flags.h"
 #include "base/histogram.h"
@@ -816,8 +817,7 @@ void UringProactor::MainLoop(detail::Scheduler* scheduler) {
     uint64_t end =
         std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();
     auto t = end - start;
-    LOG(INFO) << "io_uring_submit_and_get_events took " << t << " ns, submit " << num_submitted;
-    if (t > 1000000) {
+    if (t > 500000) {
       LOG(WARNING) << "io_uring_submit_and_get_events took " << t << " ns, submit "
                    << num_submitted;
     }
