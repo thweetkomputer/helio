@@ -807,7 +807,13 @@ void UringProactor::MainLoop(detail::Scheduler* scheduler) {
     // Unfortunately I did not see the impact of it.
     // Another observation:
     // AvgCqe/ReapCall goes up if we call here io_uring_submit_and_get_events.
+    auto t = GetMonotonicTimeNs();
     int num_submitted = io_uring_submit_and_get_events(&ring_);
+    t = GetMonotonicTimeNs() - t;
+    if (t > 1000000) {
+      LOG(WARNING) << "io_uring_submit_and_get_events took " << t << " ns, submit "
+                   << num_submitted;
+    }
     bool ring_busy = false;
 
     if (num_submitted > 0) {
